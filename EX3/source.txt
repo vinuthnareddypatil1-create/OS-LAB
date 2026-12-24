@@ -1,0 +1,2 @@
+Operating Systems Lab - Experiment 3 sample input.
+This file is copied to destination.txt by file_copy3.py.

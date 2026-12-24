@@ -1,0 +1,28 @@
+name: OS lab workflow
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  run-experiments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Experiment 1
+        run: bash EX1/basic.sh 2>&1 | tee "$RUNNER_TEMP/EX1-output.txt"
+      - name: Run Experiment 2
+        run: bash EX2/permissions.sh 2>&1 | tee "$RUNNER_TEMP/EX2-output.txt"
+      - name: Run Experiment 3
+        working-directory: EX3
+        run: |
+          set -euo pipefail
+          python3 process_calls.py 2>&1 | tee "$RUNNER_TEMP/EX3-output.txt"
+          python3 file_copy3.py 2>&1 | tee -a "$RUNNER_TEMP/EX3-output.txt"
+          cat destination.txt | tee -a "$RUNNER_TEMP/EX3-output.txt"
+          cmp source.txt destination.txt
+          echo 'Source and destination files match.' | tee -a "$RUNNER_TEMP/EX3-output.txt"
+      - name: Upload run logs
+        uses: actions/upload-artifact@v7
+        with:
+          name: os-lab-output
+          path: ${{ runner.temp }}/EX*-output.txt
+          if-no-files-found: error
